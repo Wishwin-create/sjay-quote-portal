@@ -52,7 +52,7 @@ router.get("/leads/:id", async (req, res, next) => {
 router.patch("/leads/:id", validate(updateLeadSchema), async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, { returnDocument: "after", runValidators: true });
     if (!lead) return notFound(res);
     res.json({ data: lead });
   } catch (err) {
