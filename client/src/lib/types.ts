@@ -26,3 +26,8 @@ export interface Lead {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface LeadsResponse {
+  data: Lead[];
+  meta: { total: number; page: number; pages: number };
+}
