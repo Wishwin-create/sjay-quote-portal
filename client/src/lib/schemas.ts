@@ -20,4 +20,10 @@ export const quoteSchema = z.object({
   description: z.string().trim().min(20, "Please describe your project (at least 20 characters)"),
 });
 
-export type QuoteFormValues = z.infer<typeof quoteSchema>;
+export type QuoteFormValues = z.infer<typeof quoteSchema>;export const loginSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export type LoginValues = z.infer<typeof loginSchema>;
+
