@@ -1,0 +1,23 @@
+import { z } from "zod";
+import { PROJECT_TYPES, CURRENCIES } from "./types";
+
+export const quoteSchema = z.object({
+  fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
+  email: z.string().trim().email("Enter a valid email address"),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9\s-]{7,15}$/, "Enter a valid phone number")
+    .optional()
+    .or(z.literal("")),
+  projectType: z.enum(PROJECT_TYPES, { message: "Select a project type" }),
+  budgetAmount: z
+    .string()
+    .trim()
+    .min(1, "Enter your estimated budget")
+    .refine((v) => Number(v) > 0, "Budget must be greater than 0"),
+  currency: z.enum(CURRENCIES),
+  description: z.string().trim().min(20, "Please describe your project (at least 20 characters)"),
+});
+
+export type QuoteFormValues = z.infer<typeof quoteSchema>;
