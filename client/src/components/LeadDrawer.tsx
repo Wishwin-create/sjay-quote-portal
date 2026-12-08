@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../lib/api";
 import { STATUSES, type Lead, type Status } from "../lib/types";
-
+// What the dashboard passes in
 interface Props {
   lead: Lead;
   onClose: () => void;
@@ -9,6 +9,7 @@ interface Props {
 }
 
 export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
+  // Local editing state: nothing is sent to the server until Save is clicked
   const [status, setStatus] = useState<Status>(lead.status);
   const [notes, setNotes] = useState(lead.internalNotes);
   const [saving, setSaving] = useState(false);
@@ -20,6 +21,7 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // Send only the editable fields to the server
   const save = async () => {
     setSaving(true);
     setMessage(null);
@@ -37,6 +39,7 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
     }
   };
 
+  // Save stays disabled until something actually changes
   const unchanged = status === lead.status && notes === lead.internalNotes;
 
   return (
@@ -48,6 +51,7 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
         onClick={(e) => e.stopPropagation()}
         className="h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl"
       >
+        {/* Title and close button */}
         <div className="flex items-start justify-between gap-3">
           <h2 id="drawer-title" className="text-xl font-semibold text-slate-900">
             {lead.fullName}
@@ -61,7 +65,8 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
             ✕
           </button>
         </div>
-
+   
+        {/* Read-only details of the lead (a description list) */}
         <dl className="mt-4 space-y-3 text-sm">
           <div>
             <dt className="text-slate-500">Email</dt>
@@ -92,7 +97,7 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
             <dd className="text-slate-900">{new Date(lead.createdAt).toLocaleString()}</dd>
           </div>
         </dl>
-
+        {/* Editable part: status and internal notes */}
         <div className="mt-6 space-y-4 border-t border-slate-200 pt-6">
           <div>
             <label htmlFor="lead-status" className="block text-sm font-medium text-slate-700">
@@ -104,6 +109,7 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
               onChange={(e) => setStatus(e.target.value as Status)}
               className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
             >
+              {/* Options come from the shared STATUSES list */}
               {STATUSES.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -125,7 +131,8 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
               className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
           </div>
-
+           
+          {/* Success or error message: "alert" is announced at once, "status" politely */} 
           {message && (
             <p
               role={message.type === "error" ? "alert" : "status"}
@@ -136,7 +143,7 @@ export default function LeadDrawer({ lead, onClose, onSaved }: Props) {
               {message.text}
             </p>
           )}
-
+          {/* Disabled while saving or when nothing has changed */}
           <button
             type="button"
             onClick={save}

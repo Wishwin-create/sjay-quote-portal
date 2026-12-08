@@ -1,5 +1,5 @@
 import type { Lead, Status } from "../lib/types";
-
+// One badge color per status
 const badgeClass: Record<Status, string> = {
   New: "bg-blue-100 text-blue-800",
   "In Review": "bg-amber-100 text-amber-800",
@@ -7,6 +7,7 @@ const badgeClass: Record<Status, string> = {
   Closed: "bg-slate-200 text-slate-700",
 };
 
+// Small colored pill showing a lead's status
 export function StatusBadge({ status }: { status: Status }) {
   return (
     <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeClass[status]}`}>
@@ -15,9 +16,11 @@ export function StatusBadge({ status }: { status: Status }) {
   );
 }
 
+// Display helpers
 const formatBudget = (l: Lead) => `${l.budget.amount.toLocaleString()} ${l.budget.currency}`;
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString();
 
+// Shows the same leads twice: a table on desktop and cards on mobile
 export default function LeadList({ leads, onSelect }: { leads: Lead[]; onSelect: (l: Lead) => void }) {
   return (
     <>
@@ -31,6 +34,7 @@ export default function LeadList({ leads, onSelect }: { leads: Lead[]; onSelect:
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Received</th>
               <th className="px-4 py-3">
+                {/* Visually hidden header for the buttons column (screen readers only) */}
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -49,6 +53,7 @@ export default function LeadList({ leads, onSelect }: { leads: Lead[]; onSelect:
                 </td>
                 <td className="px-4 py-3 text-slate-700">{formatDate(l.createdAt)}</td>
                 <td className="px-4 py-3 text-right">
+                  {/* Tell the dashboard which lead was chosen; it opens the drawer */}
                   <button
                     type="button"
                     onClick={() => onSelect(l)}
@@ -63,6 +68,7 @@ export default function LeadList({ leads, onSelect }: { leads: Lead[]; onSelect:
         </table>
       </div>
 
+      {/* Cards: shown only below 768px (md:hidden) */}
       <ul className="space-y-3 md:hidden">
         {leads.map((l) => (
           <li key={l._id} className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">

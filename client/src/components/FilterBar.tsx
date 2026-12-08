@@ -1,14 +1,16 @@
 import { PROJECT_TYPES, STATUSES, type ProjectType, type Status } from "../lib/types";
 
+// Values and change handlers come from the dashboard
 interface Props {
   search: string;
   status: Status | "";
-  projectType: ProjectType | "";
+  projectType: ProjectType | ""; 
   onSearch: (v: string) => void;
   onStatus: (v: Status | "") => void;
   onProjectType: (v: ProjectType | "") => void;
 }
 
+// Shared Tailwind styles for all three controls
 const controlClass =
   "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200";
 
@@ -16,6 +18,7 @@ export default function FilterBar({ search, status, projectType, onSearch, onSta
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <div>
+        {/* sr-only: hidden visually, still read by screen readers */}
         <label htmlFor="search" className="sr-only">
           Search by name or email
         </label>
@@ -39,6 +42,7 @@ export default function FilterBar({ search, status, projectType, onSearch, onSta
           className={`${controlClass} w-full`}
         >
           <option value="">All statuses</option>
+          {/* Options come from the shared STATUSES list */}
           {STATUSES.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -57,6 +61,7 @@ export default function FilterBar({ search, status, projectType, onSearch, onSta
           className={`${controlClass} w-full`}
         >
           <option value="">All project types</option>
+          {/* Options come from the shared PROJECT_TYPES list */}
           {PROJECT_TYPES.map((t) => (
             <option key={t} value={t}>
               {t}
