@@ -5,9 +5,11 @@ import { quoteSchema, type QuoteFormValues } from "../lib/schemas";
 import { PROJECT_TYPES, CURRENCIES } from "../lib/types";
 import { api, ApiError } from "../lib/api";
 
+// Shared Tailwind styles for every input
 const inputClass =
   "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 aria-[invalid=true]:border-red-500";
 
+// Accessibility attributes for an input: its id, whether it is invalid,and which element holds its error message
 function a11y(id: string, error?: string) {
   return {
     id,
@@ -16,6 +18,7 @@ function a11y(id: string, error?: string) {
   };
 }
 
+// Reusable wrapper: label + input (children) + inline error message.
 function Field({
   id,
   label,
@@ -46,8 +49,9 @@ function Field({
 }
 
 export default function QuoteForm() {
-  const [submitted, setSubmitted] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);// true shows the confirmation panel
+  const [serverError, setServerError] = useState<string | null>(null);// general error banner
+ 
 
   const {
     register,
@@ -56,7 +60,7 @@ export default function QuoteForm() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<QuoteFormValues>({
-    resolver: zodResolver(quoteSchema),
+    resolver: zodResolver(quoteSchema),// use the Zod rules for validation
     defaultValues: {
       fullName: "",
       email: "",
@@ -68,6 +72,7 @@ export default function QuoteForm() {
     },
   });
 
+  // Runs only after client-side validation passes
   const onSubmit = async (values: QuoteFormValues) => {
     setServerError(null);
     try {
@@ -85,7 +90,10 @@ export default function QuoteForm() {
       setSubmitted(true);
     } catch (err) {
       if (err instanceof ApiError) {
+        // 400 from the server: show each message under its field
         if (err.details) {
+          // Map server field names to form field names
+          // (the server says budget.amount, the form uses budgetAmount)
           const fieldMap: Record<string, keyof QuoteFormValues> = {
             "budget.amount": "budgetAmount",
             "budget.currency": "currency",
@@ -96,9 +104,11 @@ export default function QuoteForm() {
           }
           return;
         }
+        // Other API errors
         setServerError(err.message);
         return;
       }
+      // Not an API erro
       setServerError("Could not reach the server. Please try again.");
     }
   };
@@ -113,7 +123,7 @@ export default function QuoteForm() {
         <button
           type="button"
           onClick={() => {
-            reset();
+            reset();// empty the form
             setSubmitted(false);
           }}
           className="mt-6 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
@@ -125,6 +135,7 @@ export default function QuoteForm() {
   }
 
   return (
+    // noValidate turns off the browser's own popups, so only our inline messages show
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
@@ -173,7 +184,8 @@ export default function QuoteForm() {
       <Field id="description" label="Project description" error={errors.description?.message}>
         <textarea rows={5} className={inputClass} {...a11y("description", errors.description?.message)} {...register("description")} />
       </Field>
-
+ 
+      {/* General server error banner (rate limit, network problem) */}
       {serverError && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {serverError}

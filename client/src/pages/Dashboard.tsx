@@ -8,18 +8,21 @@ import LeadDrawer from "../components/LeadDrawer";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-
+ 
+  // Filters: what the admin typed or picked ("" means All)
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState<Status | "">("");
   const [projectType, setProjectType] = useState<ProjectType | "">("");
   const [page, setPage] = useState(1);
 
+  //Data and UI state
   const [result, setResult] = useState<LeadsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Lead | null>(null);
 
+  //Wait 300ms after the last keystroke before searching
   useEffect(() => {
     const t = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -28,9 +31,12 @@ export default function Dashboard() {
     return () => clearTimeout(t);
   }, [search]);
 
+  // Load leads whenever a filter or the page changes
   useEffect(() => {
+  // Ignore responses from outdated requests so a slow old response can't overwrite newer results.
     let cancelled = false;
-
+  
+  // Build the query string, skipping empty filters
     const params = new URLSearchParams();
     if (debouncedSearch) params.set("search", debouncedSearch);
     if (status) params.set("status", status);
@@ -57,20 +63,21 @@ export default function Dashboard() {
       });
 
     return () => {
-      cancelled = true;
+      cancelled = true; // filters changed before this request finished
     };
   }, [debouncedSearch, status, projectType, page, navigate]);
 
+  // Clear the cookie on the server, then go to login
   const logout = async () => {
     await api("/auth/logout", { method: "POST" });
     navigate("/admin/login", { replace: true });
   };
-
+  //put the updated lead into the list without refetching
   const handleSaved = (updated: Lead) => {
     setResult((r) => r && { ...r, data: r.data.map((l) => (l._id === updated._id ? updated : l)) });
     setSelected(updated);
   };
-
+  // Safe defaults while the first response is loading
   const leads = result?.data ?? [];
   const meta = result?.meta;
 
