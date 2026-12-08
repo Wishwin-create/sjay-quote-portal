@@ -13,7 +13,7 @@ const submissionLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: { code: "RATE_LIMITED", message: "Too many submissions. Please try again later." } },
 });
-
+// Chain runs left to right: rate limit (cheapest check), then validate the body, then save.
 router.post("/", submissionLimiter, validate(createLeadSchema), async (req, res, next) => {
   try {
     const lead = await Lead.create(req.body);

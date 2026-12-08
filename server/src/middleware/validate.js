@@ -1,3 +1,5 @@
+//Bad input gets a 400 with field-level messages; good input replaces req.body with Zod's cleaned output.
+
 export const validate = (schema) => (req, res, next) => {
   const result = schema.safeParse(req.body);
   if (!result.success) {
