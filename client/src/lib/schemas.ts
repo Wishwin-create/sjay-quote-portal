@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { PROJECT_TYPES, CURRENCIES } from "./types";
 
+// Validation rules for the public quote form
+
 export const quoteSchema = z.object({
   fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
   email: z.string().trim().email("Enter a valid email address"),
@@ -11,6 +13,7 @@ export const quoteSchema = z.object({
     .optional()
     .or(z.literal("")),
   projectType: z.enum(PROJECT_TYPES, { message: "Select a project type" }),
+  // Inputs give strings, so budget is validated as text and converted to a number before sending.
   budgetAmount: z
     .string()
     .trim()
@@ -20,7 +23,10 @@ export const quoteSchema = z.object({
   description: z.string().trim().min(20, "Please describe your project (at least 20 characters)"),
 });
 
-export type QuoteFormValues = z.infer<typeof quoteSchema>;export const loginSchema = z.object({
+export type QuoteFormValues = z.infer<typeof quoteSchema>;
+
+// Login form rules
+export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),
 });
